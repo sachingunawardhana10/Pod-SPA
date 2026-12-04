@@ -1,122 +1,102 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+import { useState } from 'react';
+import Navbar from './components/Navbar';
+import PodCard from './components/PodCard';
+import PodDetailModal from './components/PodDetailModal';
+import { STUDY_PODS } from './data/pods';
+import type { StudyPod } from './types/pod';
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState<'pods' | 'about'>('pods');
+  const [filter, setFilter] = useState<'ALL' | 'Solo' | 'Group'>('ALL');
+  const [selectedPod, setSelectedPod] = useState<StudyPod | null>(null);
+
+  const visiblePods =
+    filter === 'ALL'
+      ? STUDY_PODS
+      : STUDY_PODS.filter((pod) => pod.category === filter);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div>
+      <Navbar activeTab={activeTab} onSelectTab={setActiveTab} />
 
-      <div className="ticks"></div>
+      <main className="container py-4">
+        {activeTab === 'pods' ? (
+          <>
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+              <div>
+                <h1 className="h3 mb-1">Study Pod Directory</h1>
+                <p className="text-muted mb-0">
+                  Static SPA demonstration using React, TypeScript, and Bootstrap
+                </p>
+              </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+              <div className="btn-group" role="group" aria-label="Filter pods">
+                {(['ALL', 'Solo', 'Group'] as const).map((category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    className={`btn btn-sm ${
+                      filter === category ? 'btn-primary' : 'btn-outline-primary'
+                    }`}
+                    onClick={() => setFilter(category)}
+                  >
+                    {category === 'ALL' ? 'All Pods' : `${category} Pods`}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+            <div className="row g-3">
+              {visiblePods.map((pod) => (
+                <PodCard
+                  key={pod.id}
+                  pod={pod}
+                  onInspect={setSelectedPod}
+                />
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="card border-0 shadow-sm">
+            <div className="card-body p-4">
+              <h2 className="h4 mb-3">How This SPA Works</h2>
+
+              <p className="text-muted">
+                Switching between <strong>Pods Directory</strong> and{' '}
+                <strong>SPA Guide</strong>, opening{' '}
+                <strong>View Details</strong>, updates only the active React
+                components in the browser without reloading{' '}
+                <code>index.html</code>.
+              </p>
+
+              <ul className="mb-0">
+                <li>
+                  <strong>TypeScript interfaces</strong> enforce the shape of each{' '}
+                  <code>StudyPod</code> object at compile time.
+                </li>
+
+                <li>
+                  <strong>Bootstrap grid &amp; utilities</strong> (
+                  <code>container</code>, <code>row</code>,{' '}
+                  <code>col-md-6</code>, <code>card</code>,{' '}
+                  <code>badge</code>) handle responsive styling without custom CSS files.
+                </li>
+
+                <li>
+                  <strong>Props</strong> pass data down from <code>App</code> to{' '}
+                  <code>PodCard</code> and <code>PodDetailModal</code>.
+                </li>
+              </ul>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <PodDetailModal
+        pod={selectedPod}
+        onClose={() => setSelectedPod(null)}
+      />
+    </div>
+  );
 }
-
-export default App
